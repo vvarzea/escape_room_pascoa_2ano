@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escape Room da P&#225;scoa 2.&#186; Ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito', sans-serif; background: #0f172a; min-height: 100vh; padding: 12px; overflow-x: hidden; }
+#app { max-width: 680px; margin: 0 auto; position: relative; z-index: 1; }
+.screen { display: none; }
+.screen.active { display: block; }
+h1 { font-family: 'Fredoka One', cursive; font-size: 30px; text-align: center; background: linear-gradient(135deg, #fbbf24, #f472b6, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 6px; line-height: 1.2; }
+h2 { font-family: 'Fredoka One', cursive; font-size: 20px; color: #f0f9ff; margin-bottom: 8px; }
+.card { background: rgba(255,255,255,0.06); backdrop-filter: blur(10px); border-radius: 24px; padding: 20px; margin-bottom: 14px; border: 2px solid rgba(255,255,255,0.12); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+.card.pink   { border-color: rgba(244,114,182,0.5); }
+.card.blue   { border-color: rgba(96,165,250,0.5); }
+.card.green  { border-color: rgba(74,222,128,0.5); }
+.card.yellow { border-color: rgba(251,191,36,0.5); }
+.card.purple { border-color: rgba(167,139,250,0.5); }
+.card.teal   { border-color: rgba(45,212,191,0.5); }
+.card.orange { border-color: rgba(251,146,60,0.5); }
+.card.red    { border-color: rgba(248,113,113,0.5); }
+.card.cyan   { border-color: rgba(34,211,238,0.5); }
+.card.lime   { border-color: rgba(163,230,53,0.5); }
+.teacher-badge { display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(74,222,128,0.15); border: 2px solid rgba(74,222,128,0.4); border-radius: 30px; padding: 7px 20px; font-size: 14px; font-weight: 800; color: #86efac; margin: 0 auto 8px; width: fit-content; }
+.year-badge { display: flex; align-items: center; justify-content: center; background: rgba(244,114,182,0.15); border: 2px solid rgba(244,114,182,0.4); border-radius: 30px; padding: 5px 16px; font-size: 13px; font-weight: 800; color: #f9a8d4; margin: 0 auto 14px; width: fit-content; }
+.prog-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.prog-label { font-size: 12px; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+.progress-bar-wrap { background: rgba(255,255,255,0.08); border-radius: 20px; height: 14px; margin-bottom: 16px; overflow: hidden; }
+.progress-bar { height: 100%; border-radius: 20px; background: linear-gradient(90deg, #f472b6, #fbbf24, #60a5fa); transition: width 0.6s; position: relative; }
+.progress-bar::after { content: ''; position: absolute; top: 2px; left: 4px; right: 4px; height: 4px; background: rgba(255,255,255,0.4); border-radius: 10px; }
+.clue-box { background: rgba(251,191,36,0.1); border: 2px dashed rgba(251,191,36,0.5); border-radius: 16px; padding: 14px; margin: 10px 0; font-size: 15px; color: #fef3c7; line-height: 1.9; }
+.stage-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.stage-num { background: linear-gradient(135deg, #f472b6, #fbbf24); color: white; font-family: 'Fredoka One', cursive; font-size: 16px; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.btn { display: block; width: 100%; padding: 14px 22px; font-family: 'Fredoka One', cursive; font-size: 19px; border: none; border-radius: 16px; cursor: pointer; transition: transform 0.15s; margin-bottom: 10px; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(2px); }
+.btn-start  { background: linear-gradient(135deg,#f472b6,#fbbf24); color: #0f172a; box-shadow: 0 6px 20px rgba(244,114,182,0.4); font-size: 22px; }
+.btn-teal   { background: linear-gradient(135deg,#2dd4bf,#60a5fa); color: #0f172a; box-shadow: 0 6px 16px rgba(45,212,191,0.35); }
+.btn-blue   { background: linear-gradient(135deg,#60a5fa,#a78bfa); color: white; box-shadow: 0 6px 16px rgba(96,165,250,0.35); }
+.btn-purple { background: linear-gradient(135deg,#a78bfa,#f472b6); color: white; box-shadow: 0 6px 16px rgba(167,139,250,0.35); }
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+.opt-btn { padding: 16px 10px; font-family: 'Fredoka One', cursive; font-size: 15px; border: 2px solid rgba(255,255,255,0.15); border-radius: 14px; background: rgba(255,255,255,0.07); cursor: pointer; color: #e2e8f0; transition: all 0.15s; line-height: 1.4; }
+.opt-btn:hover { background: rgba(167,139,250,0.2); border-color: rgba(167,139,250,0.5); }
+.opt-btn.correct { background: rgba(74,222,128,0.2); border-color: #4ade80; color: #86efac; }
+.opt-btn.wrong { background: rgba(248,113,113,0.2); border-color: #f87171; color: #fca5a5; animation: shake 0.3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.input-row { display: flex; gap: 8px; margin-top: 10px; }
+.text-input { flex: 1; padding: 14px 16px; font-family: 'Nunito', sans-serif; font-size: 30px; font-weight: 800; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.2); border-radius: 12px; outline: none; color: #f1f5f9; text-align: center; }
+.text-input::placeholder { color: #64748b; font-size: 20px; font-weight: 400; }
+.text-input:focus { border-color: #60a5fa; }
+.btn-check { padding: 12px 20px; font-family: 'Fredoka One', cursive; font-size: 22px; background: linear-gradient(135deg,#60a5fa,#a78bfa); color: white; border: none; border-radius: 12px; cursor: pointer; transition: transform 0.1s; }
+.btn-check:hover { transform: scale(1.05); }
+.feedback { margin-top: 10px; padding: 12px 14px; border-radius: 12px; font-size: 15px; font-weight: 800; display: none; line-height: 1.6; }
+.feedback.ok  { background: rgba(74,222,128,0.15); color: #86efac; border: 1px solid rgba(74,222,128,0.3); display: block; }
+.feedback.err { background: rgba(248,113,113,0.15); color: #fca5a5; border: 1px solid rgba(248,113,113,0.3); display: block; }
+.hint-btn { display: inline-flex; align-items: center; gap: 5px; background: rgba(251,191,36,0.12); border: 1.5px solid rgba(251,191,36,0.35); border-radius: 10px; padding: 6px 14px; font-size: 13px; color: #fbbf24; cursor: pointer; font-weight: 800; margin-top: 8px; }
+.hint-text { background: rgba(251,191,36,0.08); border-left: 3px solid #fbbf24; padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: 14px; color: #fde68a; margin-top: 6px; display: none; line-height: 1.8; }
+.checkbox-group { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.checkbox-item { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px 14px; cursor: pointer; font-size: 15px; color: #cbd5e1; transition: all 0.15s; }
+.checkbox-item:hover { background: rgba(167,139,250,0.1); border-color: rgba(167,139,250,0.4); }
+.checkbox-item.selected { background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.5); color: #86efac; }
+.cb-box { font-size: 22px; flex-shrink: 0; width: 24px; }
+.egg-row { display: flex; flex-wrap: wrap; gap: 3px; margin: 8px 0; font-size: 24px; line-height: 1.4; }
+.key-badge { display: inline-block; background: rgba(251,191,36,0.15); border: 2px solid rgba(251,191,36,0.35); border-radius: 30px; padding: 5px 14px; font-family: 'Fredoka One', cursive; font-size: 12px; color: #fbbf24; margin: 3px; }
+.confetti-row { display: flex; justify-content: center; gap: 8px; font-size: 26px; margin: 10px 0; }
+.emoji-big { font-size: 56px; text-align: center; display: block; margin: 8px 0; animation: pop 0.5s ease; }
+@keyframes pop { 0%{transform:scale(0)} 80%{transform:scale(1.2)} 100%{transform:scale(1)} }
+.intro-deco { display: flex; justify-content: center; gap: 8px; font-size: 26px; margin: 8px 0; }
+.petal { display: inline-block; animation: petalFloat 3s ease-in-out infinite; }
+.petal:nth-child(1){animation-delay:0s} .petal:nth-child(2){animation-delay:0.4s} .petal:nth-child(3){animation-delay:0.8s}
+.petal:nth-child(4){animation-delay:1.2s} .petal:nth-child(5){animation-delay:1.6s} .petal:nth-child(6){animation-delay:2s} .petal:nth-child(7){animation-delay:2.4s}
+@keyframes petalFloat { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-10px) rotate(15deg)} }
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; }
+.tag { background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 4px 12px; font-size: 12px; color: #94a3b8; font-weight: 700; }
+.drop-zone { background: rgba(255,255,255,0.04); border: 2px dashed rgba(255,255,255,0.2); border-radius: 14px; padding: 14px; min-height: 64px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 8px 0; }
+.word-chip { background: rgba(96,165,250,0.2); border: 2px solid rgba(96,165,250,0.4); border-radius: 20px; padding: 8px 14px; font-family: 'Fredoka One', cursive; font-size: 15px; cursor: pointer; color: #93c5fd; user-select: none; transition: all 0.15s; }
+.word-chip:hover { background: rgba(96,165,250,0.35); }
+.word-chip.placed { background: rgba(74,222,128,0.2); border-color: rgba(74,222,128,0.5); color: #86efac; }
+.vb-mini-wrap { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; animation: vbFloat 3s ease-in-out infinite; }
+@keyframes vbFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+.vb-mini-svg { width: 64px; flex-shrink: 0; filter: drop-shadow(0 0 8px #7dd3fc); }
+.vb-speech { flex: 1; background: rgba(220,235,255,0.1); border: 2px solid rgba(96,165,250,0.3); border-radius: 14px; padding: 10px 12px; font-size: 14px; color: #bae6fd; font-weight: 700; line-height: 1.7; position: relative; }
+.vb-speech::before { content: ''; position: absolute; top: 14px; left: -10px; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-right: 12px solid rgba(96,165,250,0.3); }
+.vb-full-wrap { width: 100%; display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; animation: vbWalk 16s linear infinite; }
+@keyframes vbWalk { 0%{transform:translateX(-20%)} 50%{transform:translateX(20%)} 100%{transform:translateX(-20%)} }
+.vb-full-svg { width: 90px; flex-shrink: 0; filter: drop-shadow(0 0 14px #7dd3fc); animation: vbFloat 3s ease-in-out infinite; }
+.vb-eyelid-a { transform-origin: 40px 23px; animation: vbBlink 5s ease-in-out infinite; }
+@keyframes vbBlink { 0%,92%,100%{transform:scaleY(0)} 95%{transform:scaleY(1)} }
+.vb-arm-a { transform-origin: 63px 44px; animation: vbWave 1.5s ease-in-out infinite; }
+@keyframes vbWave { 0%{transform:rotate(0deg)} 25%{transform:rotate(-18deg)} 50%{transform:rotate(0deg)} 75%{transform:rotate(-18deg)} 100%{transform:rotate(0deg)} }
+.vb-full-balloon { flex: 1; background: rgba(220,235,255,0.12); border: 2px solid rgba(96,165,250,0.35); border-radius: 16px; padding: 12px 14px 8px; position: relative; font-family: 'Fredoka One', cursive; font-size: clamp(14px,2.5vw,18px); color: #bae6fd; min-height: 72px; }
+.vb-full-balloon::before { content: ''; position: absolute; top: 20px; left: -12px; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-right: 14px solid rgba(96,165,250,0.35); }
+.vb-sig { font-size: 10px; color: #475569; margin-top: 4px; font-family: 'Nunito', sans-serif; }
+#soundBtn { position: fixed; top: 12px; right: 12px; z-index: 999; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2); border-radius: 50%; width: 44px; height: 44px; font-size: 20px; cursor: pointer; backdrop-filter: blur(8px); }
+p.desc { font-size: 14px; color: #94a3b8; line-height: 1.7; }
+</style>
+</head>
+<body>
+<button id="soundBtn" onclick="toggleSound()">&#128266;</button>
+<div id="app">
+
+<!-- INTRO -->
+<div id="s0" class="screen active">
+  <span class="emoji-big">&#128007;</span>
+  <h1>Escape Room da P&#225;scoa!</h1>
+  <div class="year-badge">&#127979; 2.&#186; Ano</div>
+  <div class="teacher-badge">&#128105;&#8205;&#127979; Professora: Vanda V&#225;rzea</div>
+  <div class="intro-deco">
+    <span class="petal">&#127800;</span><span class="petal">&#129370;</span><span class="petal">&#127801;</span>
+    <span class="petal">&#128007;</span><span class="petal">&#127800;</span><span class="petal">&#129370;</span><span class="petal">&#127801;</span>
+  </div>
+  <div class="vb-full-wrap">
+    <svg class="vb-full-svg" viewBox="0 0 80 80">
+      <defs><linearGradient id="bg0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
+      <circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.25)"/>
+      <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bg0)"/>
+      <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+      <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bg0)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vg0)"/>
+      <rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#e5f2ff" opacity="0.9"/>
+      <circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+      <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="40" cy="3" r="2.5" fill="#38bdf8"/>
+      <rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+      <rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/>
+      <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+      <rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/>
+    </svg>
+    <div class="vb-full-balloon">
+      <div>&#128075; Ol&#225; turma do 2.&#186; ano! Sou o VanBerto's! A Raposa roubou os ovos do Coelho! Vamos ajud&#225;-lo? &#128007;</div>
+      <div class="vb-sig">&#169; Professora Vanda V&#225;rzea</div>
+    </div>
+  </div>
+  <div class="card yellow">
+    <p class="desc" style="text-align:center;">A Raposa Malvada roubou os ovos da P&#225;scoa! &#128049;<br>Resolve os <strong style="color:#fbbf24;">12 desafios</strong> para recuperar os ovos!</p>
+    <div class="tag-row" style="margin-top:10px;">
+      <span class="tag">&#128007; P&#225;scoa</span>
+      <span class="tag">&#128290; Matem&#225;tica</span>
+      <span class="tag">&#128218; Portugu&#234;s</span>
+      <span class="tag">&#127757; Estudo do Meio</span>
+      <span class="tag">&#128187; TIC</span>
+    </div>
+  </div>
+  <button class="btn btn-start" onclick="startGame()">&#128640; Come&#231;ar a Miss&#227;o!</button>
+</div>
+
+<!-- D1: Somar ate 10 -->
+<div id="s1" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 1 de 12</span><span>&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:0%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm1)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm1)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm1)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#129370; Conta os ovos de cada cesto e soma tudo! &#128290;</div>
+  </div>
+  <div class="card green">
+    <div class="stage-header"><div class="stage-num">1</div><h2>Somar Ovos &#129370;</h2></div>
+    <div class="clue-box">
+      Cesto 1: <strong>4 ovos</strong><br>
+      <div class="egg-row">&#129370; &#129370; &#129370; &#129370;</div>
+      Cesto 2: <strong>3 ovos</strong><br>
+      <div class="egg-row">&#129370; &#129370; &#129370;</div><br>
+      Quantos ovos ao todo? <strong>4 + 3 = ?</strong>
+    </div>
+    <div class="input-row">
+      <input class="text-input" id="i1" type="number" placeholder="?" min="0" max="20">
+      <button class="btn-check" onclick="checkNum('i1',7,'fb1','s2')">&#10004;</button>
+    </div>
+    <div id="fb1" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h1')">&#128161; Dica do VanBerto's</span>
+    <div id="h1" class="hint-text">Conta todos os ovos juntos: &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; — s&#227;o 7!</div>
+  </div>
+</div>
+
+<!-- D2: Somar ate 15 -->
+<div id="s2" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 2 de 12</span><span>&#11088;&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:10%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm2)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm2)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm2)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#129370; O Coelho encontrou mais ovos! Junta tudo! &#128290;</div>
+  </div>
+  <div class="card yellow">
+    <div class="stage-header"><div class="stage-num">2</div><h2>Mais Ovos! &#129370;</h2></div>
+    <div class="clue-box">
+      O Coelho tinha <strong>6 ovos</strong>:<br>
+      <div class="egg-row">&#129370; &#129370; &#129370; &#129370; &#129370; &#129370;</div>
+      Encontrou mais <strong>5 ovos</strong> na relva:<br>
+      <div class="egg-row">&#129370; &#129370; &#129370; &#129370; &#129370;</div><br>
+      Quantos ovos tem agora? <strong>6 + 5 = ?</strong>
+    </div>
+    <div class="input-row">
+      <input class="text-input" id="i2" type="number" placeholder="?" min="0" max="20">
+      <button class="btn-check" onclick="checkNum('i2',11,'fb2','s3')">&#10004;</button>
+    </div>
+    <div id="fb2" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h2')">&#128161; Dica do VanBerto's</span>
+    <div id="h2" class="hint-text">Come&#231;a em 6 e conta mais 5: 7, 8, 9, 10, 11!</div>
+  </div>
+</div>
+
+<!-- D3: Subtrair ate 10 -->
+<div id="s3" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 3 de 12</span><span>&#11088;&#11088;&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:20%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vm3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm3)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm3)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm3)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#128049; A Raposa roubou ovos! Quantos ficaram? &#129370;</div>
+  </div>
+  <div class="card orange">
+    <div class="stage-header"><div class="stage-num">3</div><h2>A Raposa Roubou! &#128049;</h2></div>
+    <div class="clue-box">
+      O Coelho tinha <strong>9 ovos</strong>:<br>
+      <div class="egg-row">&#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370;</div>
+      A Raposa roubou <strong>4 ovos</strong>. &#128049;<br><br>
+      Quantos ovos ficaram? <strong>9 - 4 = ?</strong>
+    </div>
+    <div class="input-row">
+      <input class="text-input" id="i3" type="number" placeholder="?" min="0" max="20">
+      <button class="btn-check" onclick="checkNum('i3',5,'fb3','s4')">&#10004;</button>
+    </div>
+    <div id="fb3" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h3')">&#128161; Dica do VanBerto's</span>
+    <div id="h3" class="hint-text">Conta para tr&#225;s a partir do 9, 4 vezes: 8, 7, 6, 5!</div>
+  </div>
+</div>
+
+<!-- D4: Somar ate 20 -->
+<div id="s4" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 4 de 12</span><span>&#11088;&#11088;&#11088;&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:30%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vm4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm4)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm4)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm4)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#129370; O Coelho encheu dois cestos! Soma os ovos! &#128290;</div>
+  </div>
+  <div class="card teal">
+    <div class="stage-header"><div class="stage-num">4</div><h2>Dois Cestos Cheios! &#129370;</h2></div>
+    <div class="clue-box">
+      Cesto amarelo: <strong>8 ovos</strong><br>
+      <div class="egg-row">&#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370;</div>
+      Cesto azul: <strong>7 ovos</strong><br>
+      <div class="egg-row">&#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370;</div><br>
+      Quantos ovos ao todo? <strong>8 + 7 = ?</strong>
+    </div>
+    <div class="input-row">
+      <input class="text-input" id="i4" type="number" placeholder="?" min="0" max="20">
+      <button class="btn-check" onclick="checkNum('i4',15,'fb4','s5')">&#10004;</button>
+    </div>
+    <div id="fb4" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h4')">&#128161; Dica do VanBerto's</span>
+    <div id="h4" class="hint-text">Come&#231;a em 8 e conta mais 7: 9, 10, 11, 12, 13, 14, 15!</div>
+  </div>
+</div>
+
+<!-- D5: Subtrair ate 15 -->
+<div id="s5" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 5 de 12</span><span>&#11088;&#11088;&#11088;&#11088;&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:40%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vm5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm5)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm5)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm5)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#128049; A Raposa voltou! Quantos ovos ficaram desta vez? &#129370;</div>
+  </div>
+  <div class="card red">
+    <div class="stage-header"><div class="stage-num">5</div><h2>A Raposa Voltou! &#128049;</h2></div>
+    <div class="clue-box">
+      O Coelho tinha <strong>13 ovos</strong>:<br>
+      <div class="egg-row">&#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370; &#129370;</div>
+      A Raposa roubou <strong>6 ovos</strong>. &#128049;<br><br>
+      Quantos ovos ficaram? <strong>13 - 6 = ?</strong>
+    </div>
+    <div class="input-row">
+      <input class="text-input" id="i5" type="number" placeholder="?" min="0" max="20">
+      <button class="btn-check" onclick="checkNum('i5',7,'fb5','s6')">&#10004;</button>
+    </div>
+    <div id="fb5" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h5')">&#128161; Dica do VanBerto's</span>
+    <div id="h5" class="hint-text">Conta para tr&#225;s a partir do 13, 6 vezes: 12, 11, 10, 9, 8, 7!</div>
+  </div>
+</div>
+
+<!-- D6: Portugues — rima -->
+<div id="s6" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 6 de 12</span><span>&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:50%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vm6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm6)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm6)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm6)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#128218; Portugu&#234;s! Diz as palavras em voz alta e descobre a rima! &#127908;</div>
+  </div>
+  <div class="card purple">
+    <div class="stage-header"><div class="stage-num">6</div><h2>A Rima da P&#225;scoa &#127908;</h2></div>
+    <div class="clue-box">
+      &#128483;&#65039; <strong>A Raposa pergunta:</strong><br><br>
+      "O Coelho da P&#225;scoa &#233; muito <strong>SALTADOR</strong>.<br><br>
+      Qual destas palavras <strong>rima</strong> com SALTADOR?"
+    </div>
+    <div class="options-grid" id="o6">
+      <button class="opt-btn" onclick="checkMC(this,6,false,'s7')">&#127800; Flor</button>
+      <button class="opt-btn" onclick="checkMC(this,6,true,'s7')">&#127939; Corredor</button>
+      <button class="opt-btn" onclick="checkMC(this,6,false,'s7')">&#128007; Coelho</button>
+      <button class="opt-btn" onclick="checkMC(this,6,false,'s7')">&#127774; Lua</button>
+    </div>
+    <div id="fb6" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h6')">&#128161; Dica do VanBerto's</span>
+    <div id="h6" class="hint-text">SALTADOR termina em "-ador". Qual palavra tem o mesmo som no final? Diz em voz alta!</div>
+  </div>
+</div>
+
+<!-- D7: Frase baralhada -->
+<div id="s7" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 7 de 12</span><span>&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:60%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vm7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm7)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm7)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm7)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#128292; A Raposa baralhrou uma frase! P&#245;e as palavras na ordem certa! &#128170;</div>
+  </div>
+  <div class="card blue">
+    <div class="stage-header"><div class="stage-num">7</div><h2>A Frase Baralhada &#128292;</h2></div>
+    <div class="clue-box">
+      &#128483;&#65039; <strong>A Raposa diz:</strong><br><br>
+      "Baralhei uma frase sobre o que o Coelho fez!<br>
+      P&#245;e as palavras pela ordem certa!"
+    </div>
+    <p style="font-size:12px;color:#64748b;margin-bottom:6px;">Clica nas palavras pela ordem certa. Clica numa j&#225; colocada para a remover:</p>
+    <div class="drop-zone" id="dz7"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin:8px 0;">
+      <div class="word-chip" onclick="placeWord(this,'coloridos')">coloridos</div>
+      <div class="word-chip" onclick="placeWord(this,'O')">O</div>
+      <div class="word-chip" onclick="placeWord(this,'ovos')">ovos</div>
+      <div class="word-chip" onclick="placeWord(this,'escondeu')">escondeu</div>
+      <div class="word-chip" onclick="placeWord(this,'coelho')">coelho</div>
+    </div>
+    <button class="btn btn-blue" onclick="checkPhrase()">Verificar &#10004;</button>
+    <div id="fb7" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h7')">&#128161; Dica do VanBerto's</span>
+    <div id="h7" class="hint-text">A frase tem 5 palavras. Come&#231;a com "O coelho..." O que fez? Com o qu&#234;?</div>
+  </div>
+</div>
+
+<!-- D8: Estudo do Meio — animais Primavera -->
+<div id="s8" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 8 de 12</span><span>&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:70%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vm8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm8)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm8)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm8)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#127757; Estudo do Meio! Que animais vivem na Primavera? &#127800;</div>
+  </div>
+  <div class="card lime">
+    <div class="stage-header"><div class="stage-num">8</div><h2>Animais da Primavera &#127800;</h2></div>
+    <div class="clue-box">Seleciona os animais que vemos mais na <strong>Primavera</strong>!</div>
+    <div class="checkbox-group" id="cbs8">
+      <div class="checkbox-item" onclick="toggleCB(this)"><span class="cb-box">&#9744;</span> &#129419; Borboleta</div>
+      <div class="checkbox-item" onclick="toggleCB(this)"><span class="cb-box">&#9744;</span> &#128039; Pinguim</div>
+      <div class="checkbox-item" onclick="toggleCB(this)"><span class="cb-box">&#9744;</span> &#128029; Abelha</div>
+      <div class="checkbox-item" onclick="toggleCB(this)"><span class="cb-box">&#9744;</span> &#128038; Andorinha</div>
+      <div class="checkbox-item" onclick="toggleCB(this)"><span class="cb-box">&#9744;</span> &#128011; Baleia</div>
+    </div>
+    <button class="btn btn-teal" style="margin-top:10px;" onclick="checkCBs('cbs8',[true,false,true,true,false],'fb8','s9')">Verificar &#10004;</button>
+    <div id="fb8" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h8')">&#128161; Dica do VanBerto's</span>
+    <div id="h8" class="hint-text">Na Primavera est&#225; calor e h&#225; flores. O pinguim vive no frio e a baleia vive no mar!</div>
+  </div>
+</div>
+
+<!-- D9: TIC -->
+<div id="s9" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 9 de 12</span><span>&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:80%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm9" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vm9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm9)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm9)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm9)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#128187; Internet Segura! O que fazemos se algo na internet nos assustar? &#128272;</div>
+  </div>
+  <div class="card cyan">
+    <div class="stage-header"><div class="stage-num">9</div><h2>Seguro na Internet &#128272;</h2></div>
+    <div class="clue-box">
+      &#128483;&#65039; <strong>O VanBerto's pergunta:</strong><br><br>
+      "O teu amigo recebeu uma mensagem estranha no computador que o assustou.<br><br>
+      O que deve fazer?"
+    </div>
+    <div class="options-grid" id="o9">
+      <button class="opt-btn" onclick="checkMC(this,9,false,'s10')">&#128561; Ficar calado</button>
+      <button class="opt-btn" onclick="checkMC(this,9,false,'s10')">&#128064; Responder</button>
+      <button class="opt-btn" onclick="checkMC(this,9,true,'s10')">&#128106; Contar a um adulto de confian&#231;a</button>
+      <button class="opt-btn" onclick="checkMC(this,9,false,'s10')">&#128100; Partilhar com todos</button>
+    </div>
+    <div id="fb9" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h9')">&#128161; Dica do VanBerto's</span>
+    <div id="h9" class="hint-text">Quando algo na internet nos assusta, devemos sempre falar com um adulto — pai, m&#227;e ou professor!</div>
+  </div>
+</div>
+
+<!-- D10: Codigo final -->
+
+<!-- D10: Animais — herbívoros, carnívoros, omnívoros -->
+<div id="s10" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 10 de 12</span><span>&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:83%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bmA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vmA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bmA)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bmA)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vmA)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#127807; O coelho s&#243; come plantas! Sabes o que come cada animal? &#128290;</div>
+  </div>
+  <div class="card lime">
+    <div class="stage-header"><div class="stage-num">10</div><h2>O que comem os animais? &#127807;</h2></div>
+    <div class="clue-box">
+      &#129367; <strong>Herb&#237;voros</strong> — s&#243; comem plantas<br>
+      &#127830; <strong>Carn&#237;voros</strong> — s&#243; comem carne<br>
+      &#128059; <strong>Omn&#237;voros</strong> — comem plantas E carne
+    </div>
+    <p style="font-size:14px;color:#94a3b8;margin-bottom:8px;">Liga cada animal ao tipo correto:</p>
+    <div style="display:flex;flex-direction:column;gap:8px;" id="animais10">
+      <div style="background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 14px;">
+        <p style="color:#fef3c7;font-weight:800;font-size:15px;margin-bottom:6px;">&#128007; Coelho — o que come?</p>
+        <div class="options-grid" id="oA">
+          <button class="opt-btn" onclick="checkAnimal(this,'hA',false)">&#127830; Carn&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hA',true)">&#129367; Herb&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hA',false)">&#128059; Omn&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hA',false)">&#9888; Nenhum</button>
+        </div>
+        <div id="hA" class="feedback"></div>
+      </div>
+      <div style="background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 14px;" id="block2" style="opacity:0.4">
+        <p style="color:#fef3c7;font-weight:800;font-size:15px;margin-bottom:6px;">&#129409; Le&#227;o — o que come?</p>
+        <div class="options-grid" id="oB">
+          <button class="opt-btn" onclick="checkAnimal(this,'hB',true)" disabled>&#127830; Carn&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hB',false)" disabled>&#129367; Herb&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hB',false)" disabled>&#128059; Omn&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hB',false)" disabled>&#9888; Nenhum</button>
+        </div>
+        <div id="hB" class="feedback"></div>
+      </div>
+      <div style="background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 14px;">
+        <p style="color:#fef3c7;font-weight:800;font-size:15px;margin-bottom:6px;">&#128048; Gato — o que come?</p>
+        <div class="options-grid" id="oC">
+          <button class="opt-btn" onclick="checkAnimal(this,'hC',true)" disabled>&#127830; Carn&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hC',false)" disabled>&#129367; Herb&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hC',false)" disabled>&#128059; Omn&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hC',false)" disabled>&#9888; Nenhum</button>
+        </div>
+        <div id="hC" class="feedback"></div>
+      </div>
+
+      <!-- Urso — omnivoro -->
+      <div style="background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 14px;">
+        <p style="color:#fef3c7;font-weight:800;font-size:15px;margin-bottom:6px;">&#128059; Urso &#8212; o que come?</p>
+        <div class="options-grid" id="oD">
+          <button class="opt-btn" onclick="checkAnimal(this,'hD',false)" disabled>&#127830; Carn&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hD',false)" disabled>&#129367; Herb&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hD',true)" disabled>&#128059; Omn&#237;voro</button>
+          <button class="opt-btn" onclick="checkAnimal(this,'hD',false)" disabled>&#9888; Nenhum</button>
+        </div>
+        <div id="hD" class="feedback"></div>
+      </div>
+    </div>
+    <div id="fbAnimais" class="feedback" style="margin-top:10px;"></div>
+    <span class="hint-btn" onclick="toggleHint('h10')">&#128161; Dica do VanBerto's</span>
+    <div id="h10" class="hint-text">O coelho come cenouras e ervas &#129367; O le&#227;o e o gato ca&#231;am animais &#127830; O urso come mel, frutos E peixe &#128059; — come de tudo!</div>
+  </div>
+</div>
+
+<div id="s11" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 11 de 12</span><span>&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:91%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm10" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vm10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm10)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm10)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm10)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#128274; &#218;LTIMO DESAFIO! Resolve as contas e abre o cesto! &#128640;</div>
+  </div>
+  <div class="card pink">
+    <div class="stage-header"><div class="stage-num">10</div><h2>O C&#243;digo do Cesto &#128274;</h2></div>
+    <div class="clue-box">
+      &#128483;&#65039; <strong>A Raposa deixou um c&#243;digo!</strong><br><br>
+      Resolve as contas e soma os resultados:<br><br>
+      &#129370; <strong>3 + 4 = ?</strong><br>
+      &#129370; <strong>10 - 5 = ?</strong><br>
+      &#129370; <strong>4 + 4 = ?</strong><br><br>
+      Soma os 3 resultados para encontrar o c&#243;digo!
+    </div>
+    <div class="input-row">
+      <input class="text-input" id="i11" type="number" placeholder="?" min="0" max="99">
+      <button class="btn-check" onclick="checkNum('i11',20,'fb11','s12')">&#10004;</button>
+    </div>
+    <div id="fb11" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h11')">&#128161; Dica do VanBerto's</span>
+    <div id="h11" class="hint-text">3+4=7, depois 10-5=5, depois 4+4=8. Agora soma: 7 + 5 + 8 = ?</div>
+  </div>
+</div>
+
+
+<!-- D12: Código PÁSCOA -->
+<div id="s12" class="screen">
+  <div class="prog-row"><span class="prog-label">Desafio 12 de 12</span><span>&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:99%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bmB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5f2ff"/><stop offset="100%" stop-color="#bfdbfe"/></linearGradient><linearGradient id="vmB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(147,197,253,0.2)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bmB)"/><circle cx="40" cy="46" r="7" fill="#9ca3af"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bmB)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vmB)"/><circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/><line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#38bdf8"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="62" y="34" width="6" height="20" rx="3" fill="#e5e7eb"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937"/></svg>
+    <div class="vb-speech">&#128274; &#218;LTIMO DESAFIO! Decifra o c&#243;digo e descobre a palavra m&#225;gica! &#129395;</div>
+  </div>
+  <div class="card pink">
+    <div class="stage-header"><div class="stage-num">12</div><h2>A Palavra M&#225;gica &#128274;</h2></div>
+    <div class="clue-box">
+      A=1 &nbsp; B=2 &nbsp; C=3 &nbsp; D=4 &nbsp; E=5<br>
+      F=6 &nbsp; G=7 &nbsp; H=8 &nbsp; I=9 &nbsp; J=10<br>
+      K=11 &nbsp; L=12 &nbsp; M=13 &nbsp; N=14 &nbsp; O=15<br>
+      P=16 &nbsp; Q=17 &nbsp; R=18 &nbsp; S=19 &nbsp; T=20<br><br>
+      <strong>C&#243;digo: 16 &mdash; 1 &mdash; 19 &mdash; 3 &mdash; 15 &mdash; 1</strong>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+      <div style="background:rgba(167,139,250,0.15);border:2px solid rgba(167,139,250,0.4);border-radius:10px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#c4b5fd;text-align:center;min-width:44px;">16<span style="display:block;font-size:10px;color:#64748b;margin-top:2px;">= ?</span></div>
+      <div style="background:rgba(167,139,250,0.15);border:2px solid rgba(167,139,250,0.4);border-radius:10px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#c4b5fd;text-align:center;min-width:44px;">1<span style="display:block;font-size:10px;color:#64748b;margin-top:2px;">= ?</span></div>
+      <div style="background:rgba(167,139,250,0.15);border:2px solid rgba(167,139,250,0.4);border-radius:10px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#c4b5fd;text-align:center;min-width:44px;">19<span style="display:block;font-size:10px;color:#64748b;margin-top:2px;">= ?</span></div>
+      <div style="background:rgba(167,139,250,0.15);border:2px solid rgba(167,139,250,0.4);border-radius:10px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#c4b5fd;text-align:center;min-width:44px;">3<span style="display:block;font-size:10px;color:#64748b;margin-top:2px;">= ?</span></div>
+      <div style="background:rgba(167,139,250,0.15);border:2px solid rgba(167,139,250,0.4);border-radius:10px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#c4b5fd;text-align:center;min-width:44px;">15<span style="display:block;font-size:10px;color:#64748b;margin-top:2px;">= ?</span></div>
+      <div style="background:rgba(167,139,250,0.15);border:2px solid rgba(167,139,250,0.4);border-radius:10px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#c4b5fd;text-align:center;min-width:44px;">1<span style="display:block;font-size:10px;color:#64748b;margin-top:2px;">= ?</span></div>
+    </div>
+    <p style="font-size:13px;color:#94a3b8;margin-bottom:6px;">Escreve a palavra (sem acento):</p>
+    <div class="input-row">
+      <input class="text-input" id="i12" type="text" placeholder="?" maxlength="10">
+      <button class="btn-check" onclick="checkPascoa()">&#10004;</button>
+    </div>
+    <div id="fb12" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h12')">&#128161; Dica do VanBerto's</span>
+    <div id="h12" class="hint-text">P &#233; a 16.&#170; letra! A=1, P=16... cont a o alfabeto at&#233; encontrar cada letra!</div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<style>
+.dance-wrap { display: flex; justify-content: center; gap: 20px; align-items: flex-end; margin: 14px 0; }
+.vb-dance { filter: drop-shadow(0 0 16px #fbbf24); animation: vbDance 0.5s ease-in-out infinite alternate; }
+.vb-dance-left { filter: drop-shadow(0 0 16px #f472b6); animation: vbDanceLeft 0.5s ease-in-out infinite alternate; animation-delay: 0.25s; }
+@keyframes vbDance {
+  0%  { transform: translateY(0) rotate(-8deg) scale(1); }
+  100%{ transform: translateY(-18px) rotate(8deg) scale(1.08); }
+}
+@keyframes vbDanceLeft {
+  0%  { transform: translateY(-18px) rotate(8deg) scale(1.08); }
+  100%{ transform: translateY(0) rotate(-8deg) scale(1); }
+}
+.stars-burst { display: flex; justify-content: center; gap: 4px; font-size: 28px; animation: starsPop 0.6s ease backwards; margin: 6px 0; }
+.stars-burst span { animation: starSpin 1.5s ease-in-out infinite; }
+.stars-burst span:nth-child(2){animation-delay:0.15s}
+.stars-burst span:nth-child(3){animation-delay:0.3s}
+.stars-burst span:nth-child(4){animation-delay:0.45s}
+.stars-burst span:nth-child(5){animation-delay:0.6s}
+@keyframes starSpin { 0%,100%{transform:scale(1) rotate(0deg)} 50%{transform:scale(1.4) rotate(180deg)} }
+.egg-rain { display: flex; justify-content: center; gap: 8px; font-size: 22px; margin: 6px 0; }
+.egg-rain span { animation: eggBounce 0.8s ease-in-out infinite alternate; }
+.egg-rain span:nth-child(2){animation-delay:0.15s}
+.egg-rain span:nth-child(3){animation-delay:0.3s}
+.egg-rain span:nth-child(4){animation-delay:0.45s}
+.egg-rain span:nth-child(5){animation-delay:0.6s}
+@keyframes eggBounce { 0%{transform:translateY(0)} 100%{transform:translateY(-14px)} }
+.speech-final {
+  background: rgba(251,191,36,0.15); border: 2px solid rgba(251,191,36,0.5);
+  border-radius: 16px; padding: 14px 18px; margin: 10px 0;
+  font-family: 'Fredoka One', cursive; font-size: 18px; color: #fbbf24;
+  text-align: center; animation: speechPop 0.5s ease 0.3s both;
+}
+@keyframes speechPop { 0%{transform:scale(0.8);opacity:0} 100%{transform:scale(1);opacity:1} }
+</style>
+<div id="sfinal" class="screen">
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:100%"></div></div>
+  <div class="confetti-row">&#127882; &#129370; &#128007; &#127801; &#127881; &#127800; &#127942; &#11088;</div>
+  <h1>Miss&#227;o Cumprida!</h1>
+
+  <!-- Ovos a saltitar -->
+  <div class="egg-rain">
+    <span>&#129370;</span><span>&#129370;</span><span>&#129370;</span><span>&#129370;</span><span>&#129370;</span>
+  </div>
+
+  <!-- Estrelas -->
+  <div class="stars-burst">
+    <span>&#11088;</span><span>&#11088;</span><span>&#11088;</span><span>&#11088;</span><span>&#11088;</span>
+  </div>
+
+  <!-- VanBerto's a dancar -->
+  <div class="dance-wrap">
+    <svg class="vb-dance-left" width="80" viewBox="0 0 80 80">
+      <defs><linearGradient id="bgFL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#fbcfe8"/></linearGradient><linearGradient id="vgFL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+      <circle cx="40" cy="40" r="34" fill="rgba(244,114,182,0.2)"/>
+      <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bgFL)"/>
+      <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+      <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bgFL)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vgFL)"/>
+      <circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+      <path d="M33 27 Q40 32 47 27" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <line x1="40" y1="10" x2="40" y2="4" stroke="#f472b6" stroke-width="2"/>
+      <circle cx="40" cy="3" r="2.5" fill="#f472b6"/>
+      <!-- Bra&#231;o esquerdo levantado -->
+      <rect x="6" y="24" width="6" height="20" rx="3" fill="#fbcfe8" transform="rotate(-40 12 34)"/>
+      <!-- Bra&#231;o direito para baixo -->
+      <rect x="62" y="38" width="6" height="20" rx="3" fill="#fbcfe8" transform="rotate(20 65 44)"/>
+      <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937" transform="rotate(-8 28 62)"/>
+      <rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937" transform="rotate(8 52 62)"/>
+    </svg>
+
+    <svg class="vb-dance" width="96" viewBox="0 0 80 80">
+      <defs><linearGradient id="bgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vgF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient></defs>
+      <circle cx="40" cy="40" r="34" fill="rgba(251,191,36,0.3)"/>
+      <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bgF)"/>
+      <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+      <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bgF)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vgF)"/>
+      <circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+      <path d="M33 27 Q40 32 47 27" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <line x1="40" y1="10" x2="40" y2="4" stroke="#fbbf24" stroke-width="2"/>
+      <circle cx="40" cy="3" r="3" fill="#fbbf24"/>
+      <!-- Bra&#231;o esquerdo levantado -->
+      <rect x="4" y="22" width="7" height="22" rx="3.5" fill="#fde68a" transform="rotate(-50 10 30)"/>
+      <!-- Bra&#231;o direito levantado -->
+      <rect x="62" y="20" width="7" height="22" rx="3.5" fill="#fde68a" transform="rotate(50 66 28)"/>
+      <!-- Pernas a dancar -->
+      <rect x="22" y="58" width="12" height="9" rx="4" fill="#1f2937" transform="rotate(-12 28 63)"/>
+      <rect x="46" y="58" width="12" height="9" rx="4" fill="#1f2937" transform="rotate(12 52 63)"/>
+    </svg>
+
+    <svg class="vb-dance-left" width="80" viewBox="0 0 80 80">
+      <defs><linearGradient id="bgFR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient><linearGradient id="vgFR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs>
+      <circle cx="40" cy="40" r="34" fill="rgba(96,165,250,0.2)"/>
+      <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bgFR)"/>
+      <circle cx="40" cy="46" r="7" fill="#9ca3af"/>
+      <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bgFR)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vgFR)"/>
+      <circle cx="33" cy="23" r="2.5" fill="#0f172a"/><circle cx="47" cy="23" r="2.5" fill="#0f172a"/>
+      <path d="M33 27 Q40 32 47 27" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <line x1="40" y1="10" x2="40" y2="4" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="40" cy="3" r="2.5" fill="#38bdf8"/>
+      <!-- Bra&#231;o esquerdo para baixo -->
+      <rect x="8" y="38" width="6" height="20" rx="3" fill="#bae6fd" transform="rotate(-20 12 44)"/>
+      <!-- Bra&#231;o direito levantado -->
+      <rect x="66" y="22" width="6" height="20" rx="3" fill="#bae6fd" transform="rotate(40 68 32)"/>
+      <rect x="22" y="58" width="12" height="8" rx="3" fill="#1f2937" transform="rotate(8 28 62)"/>
+      <rect x="46" y="58" width="12" height="8" rx="3" fill="#1f2937" transform="rotate(-8 52 62)"/>
+    </svg>
+  </div>
+
+  <!-- Balao de parabens -->
+  <div class="speech-final">
+    &#127881; Parab&#233;ns! Recuperaste todos os ovos da P&#225;scoa!<br>
+    S&#227;o os melhores detetives do 2.&#186; ano! &#129302;&#11088;
+  </div>
+  <div class="card yellow" style="text-align:center;">
+    <p style="font-size:15px;color:#fef3c7;margin-bottom:10px;font-weight:800;">Recuperaste todos os ovos da P&#225;scoa! &#128007;&#129370;&#10024;</p>
+    <p style="font-size:13px;color:#94a3b8;margin-bottom:12px;">Conquistaste as 12 chaves secretas:</p>
+    <div>
+      <span class="key-badge">&#129370; Somar</span>
+      <span class="key-badge">&#129370; Somar</span>
+      <span class="key-badge">&#128049; Subtrair</span>
+      <span class="key-badge">&#129370; Somar</span>
+      <span class="key-badge">&#128049; Subtrair</span>
+      <span class="key-badge">&#127908; Rima</span>
+      <span class="key-badge">&#128292; Frase</span>
+      <span class="key-badge">&#127800; Primavera</span>
+      <span class="key-badge">&#128272; Internet</span>
+      <span class="key-badge">&#127807; Animais</span>
+      <span class="key-badge">&#128274; C&#243;digo final</span>
+      <span class="key-badge">&#128274; P&#193;SCOA</span>
+    </div>
+    <div style="font-size:28px;margin:12px 0;">&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;&#11088;</div>
+    <p style="font-size:13px;color:#64748b;margin-bottom:4px;">&#128515; O VanBerto's est&#225; muito orgulhoso do 2.&#186; ano!</p>
+    <p style="font-size:11px;color:#475569;margin-bottom:6px;">&#169; Professora Vanda V&#225;rzea</p>
+    <p style="font-weight:800;color:#fbbf24;font-size:17px;">Boa P&#225;scoa! &#128007;&#127801;</p>
+  </div>
+  <button class="btn btn-start" onclick="restart()">&#128260; Jogar outra vez</button>
+</div>
+
+</div>
+<script>
+var AC=null,bgLoop=null,bgPlaying=false,soundOn=true;
+var placedWords=[];
+var correctPhrase=['O','coelho','escondeu','ovos','coloridos'];
+
+function getAC(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC;}
+function tone(ac,freq,type,start,dur,vol){if(freq<=0)return;var o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type=type;o.frequency.setValueAtTime(freq,ac.currentTime+start);g.gain.setValueAtTime(vol,ac.currentTime+start);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+start+dur);o.start(ac.currentTime+start);o.stop(ac.currentTime+start+dur+0.02);}
+function playCoin(){if(!soundOn)return;var ac=getAC();tone(ac,988,'square',0,0.08,0.25);tone(ac,1319,'square',0.09,0.22,0.25);}
+function playError(){if(!soundOn)return;var ac=getAC();tone(ac,220,'square',0,0.1,0.25);tone(ac,180,'square',0.11,0.15,0.25);tone(ac,140,'square',0.27,0.2,0.25);}
+function playLevelUp(){if(!soundOn)return;var ac=getAC();[523,659,784,1047].forEach(function(f,i){tone(ac,f,'square',i*0.09,0.12,0.2);});}
+function playVictory(){if(!soundOn)return;var ac=getAC();[[523,0],[523,0.13],[523,0.26],[415,0.39],[523,0.52],[659,0.65],[784,0.84],[659,1.03],[784,1.22]].forEach(function(n){tone(ac,n[0],'square',n[1],0.18,0.25);});}
+var bgM=[[330,0.18],[330,0.18],[0,0.18],[330,0.18],[0,0.18],[262,0.18],[330,0.18],[392,0.36],[0,0.36],[196,0.36],[0,0.36],[262,0.36],[0,0.18],[196,0.36],[0,0.18],[165,0.36],[220,0.18],[247,0.18],[208,0.18],[220,0.18],[196,0.18],[330,0.18],[392,0.18],[440,0.18],[349,0.18],[392,0.18],[0,0.12],[330,0.18],[262,0.18],[294,0.18],[247,0.36]];
+function startBG(){if(!soundOn||bgPlaying)return;bgPlaying=true;var ac=getAC(),t=ac.currentTime+0.2;function loop(){if(!bgPlaying)return;var ac2=getAC(),s=t;bgM.forEach(function(n){if(n[0]>0){var o=ac2.createOscillator(),g=ac2.createGain();o.connect(g);g.connect(ac2.destination);o.type='square';o.frequency.setValueAtTime(n[0],s);g.gain.setValueAtTime(0.07,s);g.gain.exponentialRampToValueAtTime(0.001,s+n[1]-0.01);o.start(s);o.stop(s+n[1]+0.01);}s+=n[1];});t=s;bgLoop=setTimeout(loop,Math.max((t-getAC().currentTime-0.3)*1000,100));}loop();}
+function stopBG(){bgPlaying=false;if(bgLoop){clearTimeout(bgLoop);bgLoop=null;}}
+function toggleSound(){soundOn=!soundOn;document.getElementById('soundBtn').innerHTML=soundOn?'&#128266;':'&#128263;';if(soundOn)startBG();else stopBG();}
+function goTo(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById(id).classList.add('active');window.scrollTo(0,0);if(id==='sfinal'){stopBG();setTimeout(playVictory,400);}}
+function startGame(){getAC();startBG();goTo('s1');}
+function toggleHint(id){var el=document.getElementById(id);el.style.display=el.style.display==='block'?'none':'block';}
+function toggleCB(el){el.classList.toggle('selected');el.querySelector('.cb-box').innerHTML=el.classList.contains('selected')?'&#9745;':'&#9744;';}
+function checkMC(btn,stage,correct,next){
+  var opts=document.querySelectorAll('#o'+stage+' .opt-btn');
+  opts.forEach(function(b){b.disabled=true;});
+  var fb=document.getElementById('fb'+stage);
+  if(correct){btn.classList.add('correct');playCoin();fb.innerHTML='&#9989; Muito bem! '+stage+'.&#170; chave conquistada! &#127881;';fb.className='feedback ok';setTimeout(function(){playLevelUp();goTo(next);},1600);}
+  else{btn.classList.add('wrong');playError();setTimeout(function(){btn.classList.remove('wrong');opts.forEach(function(b){b.disabled=false;});},700);}
+}
+function checkNum(inputId,correct,fbId,next){
+  var val=parseInt(document.getElementById(inputId).value,10);
+  var fb=document.getElementById(fbId);
+  if(val===correct){playCoin();fb.innerHTML='&#9989; Correto! '+correct+' &#233; a resposta certa! &#127881;';fb.className='feedback ok';setTimeout(function(){playLevelUp();goTo(next);},1800);}
+  else if(document.getElementById(inputId).value!==''){playError();fb.innerHTML='&#10060; N&#227;o &#233; bem isso! Tenta outra vez! &#128161;';fb.className='feedback err';}
+}
+function checkCBs(groupId,correctArr,fbId,next){
+  var items=document.querySelectorAll('#'+groupId+' .checkbox-item');
+  var fb=document.getElementById(fbId),ok=true;
+  items.forEach(function(item,i){if(item.classList.contains('selected')!==correctArr[i])ok=false;});
+  if(ok){playCoin();fb.innerHTML='&#9989; Correto! Borboleta, abelha e andorinha s&#227;o da Primavera! &#127881;';fb.className='feedback ok';setTimeout(function(){playLevelUp();goTo(next);},2000);}
+  else{playError();fb.innerHTML='&#10060; Algumas n&#227;o est&#227;o certas! Tenta outra vez! &#128161;';fb.className='feedback err';}
+}
+function placeWord(el,word){
+  if(el.classList.contains('placed'))return;
+  el.classList.add('placed');
+  placedWords.push(word);
+  var drop=document.getElementById('dz7');
+  var chip=document.createElement('div');
+  chip.className='word-chip placed';
+  chip.textContent=word;
+  var src=el;
+  chip.onclick=function(){var idx=placedWords.lastIndexOf(word);if(idx>-1){placedWords.splice(idx,1);src.classList.remove('placed');drop.removeChild(chip);}};
+  drop.appendChild(chip);
+}
+function checkPhrase(){
+  var fb=document.getElementById('fb7');
+  if(placedWords.length<correctPhrase.length){playError();fb.innerHTML='&#10060; Ainda faltam palavras!';fb.className='feedback err';return;}
+  var same=placedWords.length===correctPhrase.length&&placedWords.every(function(w,i){return w===correctPhrase[i];});
+  if(same){playCoin();fb.innerHTML='&#9989; Perfeito! O coelho escondeu ovos coloridos! 7.&#170; chave! &#127881;';fb.className='feedback ok';setTimeout(function(){playLevelUp();goTo('s8');},1800);}
+  else{playError();fb.innerHTML='&#10060; A ordem n&#227;o est&#225; certa! Clica nas palavras para as remover e tenta de novo!';fb.className='feedback err';}
+}
+
+var animalScores = {A:false, B:false, C:false, D:false};
+function checkAnimal(btn, hid, correct) {
+  var letter = hid.slice(-1);
+  var groupId = 'o' + letter;
+  var opts = document.querySelectorAll('#' + groupId + ' .opt-btn');
+  opts.forEach(function(b){ b.disabled = true; });
+  var fb = document.getElementById(hid);
+  if (correct) {
+    btn.classList.add('correct'); playCoin();
+    animalScores[letter] = true;
+    var msgs = {A:'&#129367; Certo! O coelho &#233; herb&#237;voro — come s&#243; plantas: cenouras, ervas e folhas!',
+                B:'&#127830; Certo! O le&#227;o &#233; carn&#237;voro — ca&#231;a e come outros animais!',
+                C:'&#127830; Certo! O gato &#233; carn&#237;voro — come carne e peixe!',
+                D:'&#128059; Certo! O urso &#233; omn&#237;voro — come mel, frutos E peixe!'};
+    fb.innerHTML = msgs[letter]; fb.className = 'feedback ok';
+    // unlock next animal or advance
+    if (letter === 'A') {
+      document.querySelectorAll('#oB .opt-btn').forEach(function(b){ b.disabled = false; });
+    }
+    if (letter === 'B') {
+      document.querySelectorAll('#oC .opt-btn').forEach(function(b){ b.disabled = false; });
+    }
+    if (letter === 'C') {
+      document.querySelectorAll('#oD .opt-btn').forEach(function(b){ b.disabled = false; });
+    }
+    if (letter === 'D') {
+      setTimeout(function(){
+        playLevelUp();
+        var fb10 = document.getElementById('fbAnimais');
+        fb10.innerHTML = '&#9989; Parab&#233;ns! Acertaste em todos! 10.&#170; chave! &#128274;';
+        fb10.className = 'feedback ok';
+        setTimeout(function(){ goTo('s11'); }, 1500);
+      }, 600);
+    }
+  } else {
+    btn.classList.add('wrong'); playError();
+    setTimeout(function(){ btn.classList.remove('wrong'); opts.forEach(function(b){ b.disabled = false; }); }, 700);
+  }
+}
+
+function checkPascoa() {
+  var raw = document.getElementById('i12').value.trim().toUpperCase();
+  var val = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  var fb = document.getElementById('fb12');
+  if (val === 'PASCOA') {
+    playCoin();
+    fb.innerHTML = '&#9989; P&#193;SCOA! Descobriste a palavra m&#225;gica! 12.&#170; chave conquistada! &#129395;';
+    fb.className = 'feedback ok';
+    setTimeout(function(){ goTo('sfinal'); }, 2000);
+  } else if (raw !== '') {
+    playError();
+    fb.innerHTML = '&#10060; N&#227;o &#233; isso! P=16, A=1, S=19, C=3, O=15, A=1. &#128161;';
+    fb.className = 'feedback err';
+  }
+}
+
+function restart(){animalScores={A:false,B:false,C:false,D:false};
+  ['oA','oB','oC','oD'].forEach(function(id){
+    document.querySelectorAll('#'+id+' .opt-btn').forEach(function(b){
+      b.classList.remove('correct','wrong');
+      b.disabled = (id !== 'oA');
+    });
+  });
+  ['hA','hB','hC','hD','fbAnimais'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.className='feedback';
+  });
+  placedWords=[];
+  document.querySelectorAll('.text-input').forEach(function(i){i.value='';});
+  document.querySelectorAll('.feedback').forEach(function(f){f.className='feedback';});
+  document.querySelectorAll('.hint-text').forEach(function(h){h.style.display='none';});
+  document.querySelectorAll('.opt-btn').forEach(function(b){b.classList.remove('correct','wrong');b.disabled=false;});
+  document.querySelectorAll('.checkbox-item').forEach(function(c){c.classList.remove('selected');var b=c.querySelector('.cb-box');if(b)b.innerHTML='&#9744;';});
+  var dz=document.getElementById('dz7');if(dz)while(dz.firstChild)dz.removeChild(dz.firstChild);
+  document.querySelectorAll('.word-chip').forEach(function(c){c.classList.remove('placed');});
+  stopBG();bgPlaying=false;goTo('s0');
+}
+</script>
+</body>
+</html>
